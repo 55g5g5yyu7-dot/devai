@@ -1,0 +1,10 @@
+{
+    "file_reader": "Читает содержимое файла. Параметры: file (путь к файлу в проекте или абсолютный)",
+    "file_writer": "Записывает содержимое в файл. Параметры: file, content, backup (true\/false)",
+    "syntax_checker": "Проверяет синтаксис PHP\/JS файла. Параметры: file. Возвращает ok\/error + сообщение",
+    "context_getter": "Возвращает контекст текущего проекта",
+    "prompt_manager": "Управление промптами: get\/set\/list",
+    "structure_manager": "Управление структурой проекта",
+    "sandbox": "Безопасное выполнение PHP-кода. Параметры: code, timeout (сек)",
+    "backup_manager": "Создание и восстановление бэкапов. Параметры: action (create\/restore\/list), file"
+}

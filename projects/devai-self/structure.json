@@ -1,0 +1,13 @@
+{
+    "core\/Project.php": "Класс проекта. Управляет JSON-файлами проекта (context, prompts, structure, tools). Хранит всё в папке projects\/{name}\/.",
+    "core\/App.php": "Роутер команд. Принимает текст (projects, context, prompt set, structure, tools, status), вызывает Project, возвращает массив для JSON.",
+    "api.php": "JSON API. Принимает POST cmd=..., вызывает App->cmd(), возвращает JSON. Единая точка входа для фронтенда.",
+    "index.php": "Входная точка. Отдаёт содержимое index.html.",
+    "index.html": "SPA на Bootstrap 5 + jQuery. Сайдбар с проектами, страницы (Dashboard\/Context\/Prompts\/Structure\/Tools\/Console), модалка создания проекта. AJAX через api.php.",
+    "projects\/": "Корневая папка всех проектов.",
+    "projects\/{name}\/": "Папка конкретного проекта.",
+    "projects\/{name}\/context.json": "Контекст проекта (описание, версия, ограничения, цели, память).",
+    "projects\/{name}\/prompts.json": "Промпты проекта (ключ=название, значение=текст).",
+    "projects\/{name}\/structure.json": "Структура файлов проекта (ключ=путь, значение=описание).",
+    "projects\/{name}\/tools.json": "Зарегистрированные инструменты (ключ=название, значение=описание)."
+}

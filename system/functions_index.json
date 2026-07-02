@@ -1,0 +1,39 @@
+{
+    "description": "Function index — auto-refreshed",
+    "updated": "2026-06-29 18:08:56",
+    "total": 8,
+    "functions": {
+        "check_syntax": {
+            "file": "functions\/check_syntax.php",
+            "description": "Check PHP\/JS syntax. Params: {file}. Returns: ok or error."
+        },
+        "create_file": {
+            "file": "functions\/create_file.php",
+            "description": "Create new file. Params: {file, content}. Returns: ok, size."
+        },
+        "edit_file": {
+            "file": "functions\/edit_file.php",
+            "description": "Edit file completely. Params: {file, content}. Returns: ok, size."
+        },
+        "get_context": {
+            "file": "functions\/get_context.php",
+            "description": "Get project context. No params. Returns: context object."
+        },
+        "list_files": {
+            "file": "functions\/list_files.php",
+            "description": "List files in directory. Params: {path}. Returns: files[], count."
+        },
+        "read_file": {
+            "file": "functions\/read_file.php",
+            "description": "Read file from project. Params: {file}. Returns: content, size, lines."
+        },
+        "sandbox": {
+            "file": "functions\/sandbox.php",
+            "description": "Execute PHP in sandbox. Params: {code}. Returns: output, time_ms."
+        },
+        "write_file": {
+            "file": "functions\/write_file.php",
+            "description": "Write file (with backup). Params: {file, content}. Returns: ok, size."
+        }
+    }
+}

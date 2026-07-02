@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Визуальный редактор</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .editor-container {
+            width: 100%;
+            max-width: 900px;
+            background: #16213e;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: #0f3460;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            border-bottom: 2px solid #1a1a2e;
+            align-items: center;
+        }
+
+        .toolbar button {
+            background: #1a1a2e;
+            color: #e0e0e0;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .toolbar button:hover {
+            background: #533483;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .toolbar button.active {
+            background: #e94560;
+            color: #fff;
+        }
+
+        .toolbar .separator {
+            width: 1px;
+            height: 28px;
+            background: #1a1a2e;
+            margin: 0 4px;
+        }
+
+        /* Строка состояния */
+        .status-bar {
+            background: #0f3460;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            color: #a0a0b0;
+            font-size: 13px;
+            border-bottom: 1px solid #1a1a2e;
+        }
+
+        .status-bar span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-bar .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot.green { background: #4ecca3; }
+        .dot.yellow { background: #ffc107; }
+
+        /* Редактор */
+        .editor-area {
+            padding: 0;
+            position: relative;
+        }
+
+        #editor {
+            width: 100%;
+            min-height: 400px;
+            padding: 24px 32px;
+            background: #ffffff;
+            color: #222;
+            font-size: 16px;
+            line-height: 1.8;
+            outline: none;
+            border: none;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            transition: background 0.3s;
+        }
+
+        #editor:focus {
+            background: #fefefe;
+        }
+
+        #editor h1 { font-size: 28px; margin: 16px 0 12px; color: #1a1a2e; }
+        #editor h2 { font-size: 22px; margin: 14px 0 10px; color: #16213e; }
+        #editor h3 { font-size: 18px; margin: 12px 0 8px; color: #0f3460; }
+        #editor p { margin: 8px 0; }
+        #editor ul, #editor ol { margin: 8px 0; padding-left: 32px; }
+        #editor li { margin: 4px 0; }
+        #editor blockquote {
+            border-left: 4px solid #533483;
+            margin: 12px 0;
+            padding: 8px 16px;
+            background: #f5f0ff;
+            border-radius: 0 8px 8px 0;
+        }
+        #editor pre {
+            background: #1a1a2e;
+            color: #4ecca3;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin: 12px 0;
+        }
+        #editor img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 12px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        #editor a {
+            color: #533483;
+            text-decoration: underline;
+        }
+        #editor a:hover { color: #e94560; }
+
+        /* HTML панель */
+        .html-panel {
+            display: none;
+            padding: 0;
+            border-top: 2px solid #0f3460;
+        }
+
+        .html-panel textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 16px;
+            background: #1a1a2e;
+            color: #4ecca3;
+            border: none;
+            outline: none;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        .html-panel textarea:focus {
+            background: #111;
+        }
+
+        /* Подвал */
+        .footer {
+            background: #0f3460;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #a0a0b0;
+            font-size: 13px;
+            border-top: 1px solid #1a1a2e;
+        }
+
+        .footer button {
+            background: #e94560;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .footer button:hover {
+            background: #ff6b81;
+            transform: scale(1.02);
+        }
+
+        .footer .info {
+            display: flex;
+            gap: 16px;
+        }
+
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .editor-container {
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* Счётчик */
+        .counter {
+            background: #1a1a2e;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="editor-container">
+    <!-- Панель инструментов -->
+    <div class="toolbar">
+        <button onclick="execCmd('bold')" title="Жирный"><b>B</b></button>
+        <button onclick="execCmd('italic')" title="Курсив"><i>I</i></button>
+        <button onclick="execCmd('underline')" title="Подчёркнутый"><u>U</u></button>
+        <button onclick="execCmd('strikeThrough')" title="Зачёркнутый"><s>S</s></button>
+        
+        <span class="separator"></span>
+        
+        <button onclick="insertTag('h1')" title="Заголовок 1">H1</button>
+        <button onclick="insertTag('h2')" title="Заголовок 2">H2</button>
+        <button onclick="insertTag('h3')" title="Заголовок 3">H3</button>
+        <button onclick="execCmd('insertUnorderedList')" title="Список">• List</button>
+        <button onclick="execCmd('insertOrderedList')" title="Нумерованный">1. List</button>
+        
+        <span class="separator"></span>
+        
+        <button onclick="insertBlockquote()" title="Цитата">❝ Quote</button>
+        <button onclick="insertCode()" title="Код">&lt;/&gt; Code</button>
+        <button onclick="insertLink()" title="Ссылка">🔗 Link</button>
+        <button onclick="insertImage()" title="Изображение">🖼 Img</button>
+        
+        <span class="separator"></span>
+        
+        <button onclick="execCmd('undo')" title="Отменить">↩ Undo</button>
+        <button onclick="execCmd('redo')" title="Повторить">↪ Redo</button>
+        
+        <span class="separator"></span>
+        
+        <button id="htmlBtn" onclick="toggleHtml()" title="HTML код">&lt;/&gt;</button>
+    </div>
+
+    <!-- Строка состояния -->
+    <div class="status-bar">
+        <span>
+            <span class="dot green"></span>
+            Режим: <strong>Визуальный</strong>
+        </span>
+        <span>
+            Слов: <span id="wordCount" class="counter">0</span>
+            Символов: <span id="charCount" class="counter">0</span>
+        </span>
+    </div>
+
+    <!-- Область редактирования -->
+    <div class="editor-area">
+        <div id="editor" contenteditable="true">
+            <h1>🔥 Визуальный редактор работает!</h1>
+            <p>Это <b>живой</b> редактор с поддержкой <i>форматирования</i>.</p>
+            <p>Попробуй выделить текст и нажать <b>B</b> для жирного или <i>I</i> для курсива.</p>
+            
+            <h2>Что можно делать:</h2>
+            <ul>
+                <li>Форматировать текст (жирный, курсив, подчёркнутый)</li>
+                <li>Создавать заголовки H1, H2, H3</li>
+                <li>Делать списки (маркированные и нумерованные)</li>
+                <li>Вставлять цитаты, код, ссылки и изображения</li>
+            </ul>
+            
+            <blockquote>
+                Это цитата. Можно выделить текст и менять его стиль прямо здесь!
+            </blockquote>
+            
+            <p>А ещё можно переключиться на <strong>HTML</strong> режим (кнопка <b>&lt;/&gt;</b> в тулбаре) и править код вручную.</p>
+            
+            <pre>&lt;?php
+echo "Даже код подсвечивается!";
+?&gt;</pre>
+            
+            <p>👆 <i>Нажми на любой текст и редактируй его прямо здесь.</i></p>
+        </div>
+    </div>
+
+    <!-- HTML панель -->
+    <div class="html-panel" id="htmlPanel">
+        <textarea id="htmlSource" spellcheck="false"></textarea>
+    </div>
+
+    <!-- Подвал -->
+    <div class="footer">
+        <div class="info">
+            <span>🖱 Выдели текст → нажми кнопку</span>
+            <span>📝 ContentEditable</span>
+        </div>
+        <button onclick="saveContent()">💾 Сохранить</button>
+    </div>
+</div>
+
+<script>
+    const editor = document.getElementById('editor');
+    const htmlPanel = document.getElementById('htmlPanel');
+    const htmlSource = document.getElementById('htmlSource');
+    const htmlBtn = document.getElementById('htmlBtn');
+    let isHtmlMode = false;
+
+    // Выполнение команды
+    function execCmd(command) {
+        document.execCommand(command, false, null);
+        editor.focus();
+        updateCounts();
+    }
+
+    // Вставка тега
+    function insertTag(tag) {
+        const selection = window.getSelection();
+        const range = selection.getRangeAt(0);
+        const selectedText = selection.toString();
+
+        if (selectedText) {
+            document.execCommand('insertHTML', false, `<${tag}>${selectedText}</${tag}>`);
+        } else {
+            document.execCommand('insertHTML', false, `<${tag}>Заголовок</${tag}>`);
+        }
+        editor.focus();
+        updateCounts();
+    }
+
+    // Вставка цитаты
+    function insertBlockquote() {
+        const selection = window.getSelection();
+        const selectedText = selection.toString();
+        if (selectedText) {
+            document.execCommand('insertHTML', false, `<blockquote>${selectedText}</blockquote>`);
+        } else {
+            document.execCommand('insertHTML', false, `<blockquote>Текст цитаты</blockquote>`);
+        }
+        editor.focus();
+        updateCounts();
+    }
+
+    // Вставка кода
+    function insertCode() {
+        const selection = window.getSelection();
+        const selectedText = selection.toString();
+        if (selectedText) {
+            document.execCommand('insertHTML', false, `<pre><code>${selectedText}</code></pre>`);
+        } else {
+            document.execCommand('insertHTML', false, `<pre><code>// твой код</code></pre>`);
+        }
+        editor.focus();
+        updateCounts();
+    }
+
+    // Вставка ссылки
+    function insertLink() {
+        const url = prompt('Введи URL ссылки:', 'https://');
+        if (url) {
+            const selection = window.getSelection();
+            const selectedText = selection.toString() || 'ссылка';
+            document.execCommand('insertHTML', false, `<a href="${url}" target="_blank">${selectedText}</a>`);
+        }
+        editor.focus();
+        updateCounts();
+    }
+
+    // Вставка изображения
+    function insertImage() {
+        const url = prompt('Введи URL изображения:', 'https://picsum.photos/600/300');
+        if (url) {
+            document.execCommand('insertHTML', false, `<img src="${url}" alt="изображение" loading="lazy">`);
+        }
+        editor.focus();
+        updateCounts();
+    }
+
+    // Переключение HTML/визуальный режим
+    function toggleHtml() {
+        isHtmlMode = !isHtmlMode;
+        
+        if (isHtmlMode) {
+            htmlSource.value = editor.innerHTML;
+            editor.style.display = 'none';
+            htmlPanel.style.display = 'block';
+            htmlBtn.classList.add('active');
+            htmlBtn.textContent = '👁 Visual';
+        } else {
+            const html = htmlSource.value;
+            if (html.trim()) {
+                editor.innerHTML = html;
+            }
+            editor.style.display = 'block';
+            htmlPanel.style.display = 'none';
+            htmlBtn.classList.remove('active');
+            htmlBtn.textContent = '&lt;/&gt;';
+            updateCounts();
+        }
+    }
+
+    // Синхронизация HTML → визуальный (при изменениях в textarea)
+    htmlSource.addEventListener('input', function() {
+        // не синхронизируем пока в HTML режиме
+    });
+
+    // Обновление счётчиков
+    function updateCounts() {
+        const text = editor.innerText || '';
+        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+        const chars = text.length;
+        document.getElementById('wordCount').textContent = words;
+        document.getElementById('charCount').textContent = chars;
+    }
+
+    // Сохранение
+    function saveContent() {
+        let content;
+        if (isHtmlMode) {
+            content = htmlSource.value;
+        } else {
+            content = editor.innerHTML;
+        }
+        
+        // Красивое уведомление
+        const btn = document.querySelector('.footer button');
+        const originalText = btn.textContent;
+        btn.textContent = '✅ Сохранено!';
+        btn.style.background = '#4ecca3';
+        
+        console.log('📄 Сохранённый контент:');
+        console.log(content);
+        
+        alert('Контент сохранён!\n\nСодержимое editor.innerHTML:\n\n' + content.substring(0, 500) + '...');
+        
+        setTimeout(() => {
+            btn.textContent = originalText;
+            btn.style.background = '#e94560';
+        }, 2000);
+    }
+
+    // Обновление счётчиков при изменениях
+    editor.addEventListener('input', updateCounts);
+    editor.addEventListener('keyup', updateCounts);
+    editor.addEventListener('mouseup', updateCounts);
+
+    // Инициализация счётчиков
+    updateCounts();
+
+    // Защита от потери фокуса
+    editor.addEventListener('blur', function() {
+        setTimeout(() => updateCounts(), 100);
+    });
+
+    console.log('🔥 Визуальный редактор запущен!');
+    console.log('HTML код:', editor.innerHTML);
+</script>
+
+</body>
+</html>

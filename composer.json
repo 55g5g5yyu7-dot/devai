@@ -1,0 +1,17 @@
+{
+    "name": "devai/platform",
+    "description": "DevAI - Self-evolving platform with AI",
+    "type": "project",
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "DevAI\\": "core/",
+            "DevAI\\Tools\\": "core/Tools/"
+        }
+    },
+    "scripts": {
+        "test": "php -l api.php"
+    }
+}

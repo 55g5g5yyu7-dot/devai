@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevAI Platform</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+:root{--sidebar-width:280px;--json-width:380px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f4f6f9;height:100vh;overflow:hidden}
+.app-layout{display:flex;height:100vh}
+.app-sidebar{width:var(--sidebar-width);min-width:var(--sidebar-width);background:#fff;border-right:1px solid #e9ecef;overflow-y:auto;flex-shrink:0;display:flex;flex-direction:column}
+.app-sidebar .brand{display:block;padding:14px 20px;font-size:20px;font-weight:800;color:#1e293b;border-bottom:1px solid #e9ecef;text-decoration:none;flex-shrink:0}
+.app-sidebar .brand span{color:#6f42c1}
+.sidebar-content{flex:1;overflow-y:auto;padding:0}
+.sidebar-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#94a3b8;padding:12px 20px 4px;font-weight:600}
+.sidebar-item{display:flex;align-items:center;padding:8px 20px;color:#475569;text-decoration:none;font-size:13px;font-weight:500;cursor:pointer;transition:all .1s}
+.sidebar-item:hover{color:#1e293b;background:#f8fafc}
+.sidebar-item.active{color:#6f42c1;background:rgba(111,66,193,.06);font-weight:600}
+.sidebar-item .icon{width:18px;margin-right:10px;text-align:center;font-size:15px;flex-shrink:0}
+
+/* Project accordions in sidebar */
+.sidebar-project{margin:2px 0}
+.sidebar-project-header{display:flex;align-items:center;padding:7px 20px 7px 24px;color:#475569;font-size:13px;cursor:pointer;transition:all .1s;font-weight:500}
+.sidebar-project-header:hover{color:#1e293b;background:#f8fafc}
+.sidebar-project-header .chevron{font-size:10px;margin-right:6px;transition:transform .2s;width:12px;text-align:center}
+.sidebar-project.open .sidebar-project-header .chevron{transform:rotate(90deg)}
+.sidebar-project-header .project-dot{width:7px;height:7px;border-radius:50%;background:#cbd5e1;margin-right:8px;flex-shrink:0}
+.sidebar-project-header .project-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-project-chats{display:none;padding:0}
+.sidebar-project.open .sidebar-project-chats{display:block}
+.sidebar-chat-item{display:flex;align-items:center;padding:5px 20px 5px 48px;color:#64748b;font-size:12px;cursor:pointer;transition:all .1s}
+.sidebar-chat-item:hover{color:#1e293b;background:#f8fafc}
+.sidebar-chat-item.active{color:#6f42c1;font-weight:500}
+.sidebar-chat-item .chat-dot{width:5px;height:5px;border-radius:50%;background:#cbd5e1;margin-right:8px;flex-shrink:0}
+.sidebar-chat-item.active .chat-dot{background:#6f42c1}
+.sidebar-chat-item .chat-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.add-project-btn{display:flex;align-items:center;gap:6px;padding:6px 20px 6px 24px;font-size:12px;color:#6f42c1;cursor:pointer;transition:all .1s;border:none;background:none;width:100%;text-align:left}
+.add-project-btn:hover{background:#f8fafc}
+
+.app-main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.app-header{background:#fff;border-bottom:1px solid #e9ecef;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.app-header .room-title{font-size:15px;font-weight:600;color:#1e293b}
+.app-header .room-id{font-size:10px;color:#94a3b8;font-family:monospace;background:#f1f5f9;padding:2px 8px;border-radius:4px;margin-right:12px}
+.app-header .badge{background:#6f42c1;color:#fff;padding:4px 10px;border-radius:16px;font-size:11px}
+.app-content{flex:1;display:flex;overflow:hidden;min-height:0}
+.chat-area{flex:1;display:flex;flex-direction:column;min-width:0;border-right:1px solid #e9ecef}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;background:#fafbfc}
+.chat-input{border-top:1px solid #e9ecef;padding:10px 14px;background:#fff;flex-shrink:0}
+.chat-input-row{display:flex;gap:8px;align-items:flex-end}
+.chat-input-row textarea{flex:1;resize:none;border-radius:8px;padding:10px 14px;font-size:14px;border:1px solid #d1d5db;outline:none;min-height:42px;max-height:180px;transition:border-color .15s}
+.chat-input-row textarea:focus{border-color:#6f42c1;box-shadow:0 0 0 2px rgba(111,66,193,.15)}
+.chat-input-row .btn-send{height:42px;border-radius:8px;padding:0 20px;background:#6f42c1;color:#fff;border:none;font-weight:600;cursor:pointer;flex-shrink:0}
+.chat-input-row .btn-send:hover{background:#5a32a3}
+.page-area{flex:1;padding:24px;background:#fff;overflow-y:auto;min-width:0}
+
+/* JSON Panel - collapsible */
+.json-panel{width:var(--json-width);min-width:var(--json-width);background:#1a1a2e;color:#cdd6f4;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;transition:all .3s}
+.json-panel.collapsed{width:36px;min-width:36px}
+.json-panel.collapsed .json-panel-body,.json-panel.collapsed .json-panel-actions{display:none}
+.json-panel-toggle{position:absolute;left:-14px;top:50%;width:14px;height:40px;background:#313244;border-radius:4px 0 0 4px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#6c7086;font-size:10px}
+.json-panel-header{padding:8px 12px;border-bottom:1px solid #313244;font-size:10px;font-weight:600;color:#6c7086;text-transform:uppercase;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.json-panel-actions{display:flex;gap:4px}
+.json-panel-actions button{font-size:10px;padding:1px 6px;background:#313244;border:1px solid #45475a;color:#cdd6f4;border-radius:3px;cursor:pointer}
+.json-panel-actions button:hover{background:#45475a}
+.json-panel-body{flex:1;overflow-y:auto;padding:6px}
+.json-entry{margin-bottom:6px;border:1px solid #313244;border-radius:4px;overflow:hidden}
+.json-entry-header{padding:5px 8px;background:#1e1e30;font-size:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.json-entry-header:hover{background:#252540}
+.json-entry-header .role{font-weight:600}.json-entry-header .role.user{color:#89b4fa}.json-entry-header .role.ai{color:#a6e3a1}.json-entry-header .role.system{color:#f9e2af}
+.json-entry-body{padding:6px 8px;display:none}
+.json-entry.open .json-entry-body{display:block}
+.json-entry-body pre{font-size:10px;line-height:1.3;color:#cdd6f4;white-space:pre-wrap;word-break:break-all;margin:0}
+
+.chat-msg-row{display:flex;margin-bottom:14px}
+.chat-msg-row.user{justify-content:flex-end}
+.chat-msg-row.ai{justify-content:flex-start}
+.chat-msg-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.chat-msg-avatar.ai{background:#6f42c1;color:#fff;margin-right:8px}
+.chat-msg-bubble{max-width:80%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.55;word-break:break-word}
+.chat-msg-bubble.user{background:#6f42c1;color:#fff;border-bottom-right-radius:4px}
+.chat-msg-bubble.ai{background:#fff;color:#1e293b;border:1px solid #e9ecef;border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.chat-system-result{text-align:center;margin:6px 0}
+.chat-system-result span{display:inline-block;font-size:11px;padding:4px 8px;border-radius:5px}
+.chat-system-result.ok span{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.chat-system-result.err span{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.chat-tool-call{text-align:center;margin:6px 0}
+.chat-tool-call span{display:inline-block;font-size:11px;padding:4px 8px;border-radius:5px;background:#fff3e0;border:1px solid #fed7aa;color:#92400e;font-family:monospace}
+
+.ds-markdown{color:#1e293b}
+.ds-markdown p{margin:0 0 6px 0}.ds-markdown p:last-child{margin-bottom:0}
+.ds-markdown strong{font-weight:600}
+.ds-markdown code:not(pre code){background:#f1f5f9;padding:1px 5px;border-radius:3px;font-size:12.5px;font-family:monospace;color:#e11d48}
+.md-code-block{margin:8px 0;border-radius:6px;overflow:hidden;border:1px solid #e2e8f0}
+.md-code-block-banner{display:flex;align-items:center;justify-content:space-between;padding:5px 10px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:11px;color:#64748b}
+.md-code-block-banner .lang-label{font-weight:600;color:#475569;text-transform:uppercase;font-size:10px}
+.code-btn{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:12px;border:none;background:transparent;color:#64748b;font-size:10px;cursor:pointer}
+.code-btn:hover{background:#e2e8f0;color:#1e293b}
+.code-btn svg{width:12px;height:12px}
+.md-code-block pre{margin:0;padding:10px 14px;background:#f8fafc;overflow-x:auto;font-size:12.5px;line-height:1.5;color:#1e293b;font-family:monospace}
+.md-code-block pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.chat-msg-bubble.user .ds-markdown{color:#fff}
+.chat-msg-bubble.user .ds-markdown code:not(pre code){background:rgba(255,255,255,.2);color:#fff}
+.chat-msg-bubble.user .md-code-block{border-color:rgba(255,255,255,.2)}
+.chat-msg-bubble.user .md-code-block-banner{background:rgba(255,255,255,.1)}
+.chat-msg-bubble.user .md-code-block pre{background:rgba(0,0,0,.15);color:#fff}
+
+.empty-state{text-align:center;padding:40px;color:#94a3b8}
+.empty-state i{font-size:40px;display:block;margin-bottom:12px;opacity:.5}
+
+/* Projects page */
+.project-accordion{margin-bottom:12px;border:1px solid #e9ecef;border-radius:10px;overflow:hidden}
+.project-accordion-header{padding:14px 18px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:background .1s}
+.project-accordion-header:hover{background:#f8fafc}
+.project-accordion-header h6{margin:0;font-size:14px;font-weight:600}
+.project-accordion-header .meta{font-size:11px;color:#94a3b8;display:flex;gap:12px;align-items:center}
+.project-accordion-body{display:none;padding:0 18px 18px;background:#fafbfc;border-top:1px solid #e9ecef}
+.project-accordion.open .project-accordion-body{display:block}
+.project-accordion.open .project-accordion-header{background:#f8fafc;border-bottom:1px solid #e9ecef}
+.project-accordion .chevron{transition:transform .2s}
+.project-accordion.open .chevron{transform:rotate(180deg)}
+.chat-list-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;margin:4px 0;border-radius:8px;background:#fff;border:1px solid #e9ecef;cursor:pointer;transition:all .1s}
+.chat-list-item:hover{border-color:#6f42c1;box-shadow:0 1px 4px rgba(111,66,193,.1)}
+.chat-list-item .chat-name{font-size:13px;font-weight:500}
+.chat-list-item .chat-meta{font-size:11px;color:#94a3b8}
+.git-status{font-size:12px;padding:8px 12px;background:#fff;border-radius:8px;border:1px solid #e9ecef;margin:8px 0}
+.git-status .status-row{display:flex;justify-content:space-between;padding:3px 0}
+.git-status .label{color:#94a3b8}
+.git-status .value{font-weight:500;font-family:monospace}
+</style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="app-sidebar">
+    <a href="#" class="brand" onclick="switchRoom('default')">Dev<span>AI</span></a>
+    <div class="sidebar-content">
+      <div class="sidebar-section-title">PROJECTS</div>
+      <div id="sidebar-projects"></div>
+      <button class="add-project-btn" onclick="createNewProject()"><i class="bi bi-plus-circle"></i> New Project</button>
+      
+      <div class="sidebar-section-title">PAGES</div>
+      <a class="sidebar-item" data-page="projects" onclick="loadMain('projects')"><i class="icon bi bi-folder"></i> Projects</a>
+      <a class="sidebar-item" data-page="context" onclick="loadMain('context')"><i class="icon bi bi-eye"></i> Context</a>
+      <a class="sidebar-item" data-page="prompts" onclick="loadMain('prompts')"><i class="icon bi bi-file-text"></i> Prompts</a>
+      <a class="sidebar-item" data-page="structure" onclick="loadMain('structure')"><i class="icon bi bi-diagram-3"></i> Structure</a>
+      
+      <div class="sidebar-section-title">SYSTEM</div>
+      <a class="sidebar-item" data-page="rules" onclick="loadMain('rules')"><i class="icon bi bi-journal-text"></i> Rules</a>
+      <a class="sidebar-item" data-page="tools" onclick="loadMain('tools')"><i class="icon bi bi-tools"></i> Tools</a>
+      <a class="sidebar-item" data-page="console" onclick="loadMain('console')"><i class="icon bi bi-terminal"></i> Console</a>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="app-header">
+      <div style="display:flex;align-items:center">
+        <span class="room-title" id="room-title">Default Room</span>
+        <span class="room-id" id="room-id-display">room:default/main</span>
+      </div>
+      <div>
+        <span class="badge" id="current-room-badge">default</span>
+      </div>
+    </header>
+    <div class="app-content">
+      <div class="chat-area" id="chat-area">
+        <div class="chat-messages" id="ai-chat-msgs"><div class="empty-state"><i class="bi bi-chat-square-text"></i><p>Select a project and start chatting</p></div></div>
+        <div class="chat-input">
+          <div class="chat-input-row">
+            <textarea id="ai-input" placeholder="Message... (Enter to send, Shift+Enter for new line)" onkeydown="onInputKeydown(event)"></textarea>
+            <button class="btn-send" onclick="aiSend()"><i class="bi bi-send-fill"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="page-area" id="page-area" style="display:none"></div>
+      <div class="json-panel" id="json-panel">
+        <div class="json-panel-header">
+          <span>JSON LOG</span>
+          <div class="json-panel-actions">
+            <button onclick="expandAllJson()" title="Expand all">📖 All</button>
+            <button onclick="collapseAllJson()" title="Collapse all">📕 Collapse</button>
+            <button onclick="$('#json-log').empty()" title="Clear">🗑️</button>
+            <button onclick="toggleJsonPanel()" title="Toggle panel">◀</button>
+          </div>
+        </div>
+        <div class="json-panel-body" id="json-log"><p style="color:#6c7086;padding:20px;text-align:center;font-size:11px">Messages appear here</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+var currentRoom="default";
+var currentChat="main";
+var projectsData=[];
+
+function api(cmd){return $.post("api.php",{cmd:cmd},null,"json")}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function scrollDown(){var el=$("#ai-chat-msgs");if(el.length)el.scrollTop(el[0].scrollHeight)}
+function autoResize(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,180)+"px"}
+function onInputKeydown(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();aiSend()}setTimeout(function(){autoResize(e.target)},0)}
+
+// ====== JSON PANEL ======
+function toggleJsonPanel(){
+  $("#json-panel").toggleClass("collapsed");
+}
+function expandAllJson(){
+  $(".json-entry").addClass("open");
+}
+function collapseAllJson(){
+  $(".json-entry").removeClass("open");
+}
+
+// ====== PROJECTS SIDEBAR ======
+function loadProjects(){
+  api("project list").then(function(r){
+    if(r.ok&&r.data){
+      projectsData=r.data;
+      if(!projectsData.find(function(p){return p.name==="default"})) projectsData.unshift({name:"default",description:"System project",version:"1.0",has_git:false,chats:{main:"Основной чат"}});
+      renderSidebarProjects();
+      loadChatHistory(currentRoom,currentChat);
+    }
+  });
+}
+
+function renderSidebarProjects(){
+  var h="";
+  for(var i=0;i<projectsData.length;i++){
+    var p=projectsData[i];
+    var isOpen=(p.name===currentRoom);
+    h+='<div class="sidebar-project'+(isOpen?' open':'')+'" id="sb-proj-'+esc(p.name)+'">';
+    h+='<div class="sidebar-project-header" onclick="toggleSidebarProject(\''+esc(p.name)+'\')">';
+    h+='<i class="bi bi-chevron-right chevron"></i>';
+    h+='<span class="project-dot"></span>';
+    h+='<span class="project-name">'+esc(p.name)+'</span>';
+    h+='<span style="font-size:9px;color:#94a3b8;font-family:monospace;margin-left:4px">'+(p.has_git?'🔗':'')+'</span>';
+    h+='</div>';
+    h+='<div class="sidebar-project-chats">';
+    var chats=p.chats||{main:"Основной чат"};
+    for(var cn in chats){
+      var isActive=(p.name===currentRoom&&cn===currentChat);
+      h+='<div class="sidebar-chat-item'+(isActive?' active':'')+'" onclick="event.stopPropagation();switchRoom(\''+esc(p.name)+'\',\''+esc(cn)+'\')">';
+      h+='<span class="chat-dot"></span>';
+      h+='<span class="chat-name">'+esc(chats[cn]||cn)+'</span>';
+      h+='<span style="font-size:9px;color:#94a3b8;font-family:monospace;margin-left:4px">'+esc(cn)+'</span>';
+      h+='</div>';
+    }
+    h+='</div></div>';
+  }
+  $("#sidebar-projects").html(h);
+}
+
+function toggleSidebarProject(name){
+  $("#sb-proj-"+name).toggleClass("open");
+}
+
+function switchRoom(name,chat){
+  if(!chat) chat="main";
+  currentRoom=name;
+  currentChat=chat;
+  $("#room-title").text(name.charAt(0).toUpperCase()+name.slice(1)+" Room");
+  $("#room-id-display").text("room:"+name+"/"+chat);
+  $("#current-room-badge").text(name);
+  renderSidebarProjects();
+  $("#ai-chat-msgs").html('<div class="empty-state"><i class="bi bi-hourglass-split"></i><p>Loading...</p></div>');
+  loadChatHistory(name,chat);
+}
+
+function createNewProject(){
+  var name=prompt("Project name:");
+  if(!name||!name.trim())return;
+  name=name.trim().toLowerCase().replace(/[^a-z0-9-_]/g,"-");
+  if(!name)return;
+  var desc=prompt("Description (optional):")||name;
+  api("project create "+name+" "+desc).then(function(r){
+    if(r.ok){
+      api("git create-repo "+name+" "+desc).then(function(gr){
+        if(gr.ok&&gr.repo&&gr.repo.clone_url){
+          api("git clone "+name+" "+gr.repo.clone_url).then(function(){});
+        }
+      });
+      loadProjects();
+      switchRoom(name,"main");
+    }else alert("Error: "+(r.error||"Failed"));
+  });
+}
+
+function deleteProjectConfirm(name){
+  if(name==="default"||name==="devai-self"){alert("Cannot delete system project");return}
+  if(!confirm("Delete project '"+name+"'? This cannot be undone!"))return;
+  api("project delete "+name).then(function(r){
+    if(r.ok){loadProjects();if(currentRoom===name)switchRoom("default","main")}
+    else alert("Error: "+(r.error||"Failed"));
+  });
+}
+
+function addChatToProject(name){
+  var cn=prompt("Chat ID (e.g. frontend):");
+  if(!cn)return;
+  var cdesc=prompt("Chat description:")||cn;
+  api("project add-chat "+name+" "+cn+" "+cdesc).then(function(r){
+    if(r.ok){loadProjects();renderSidebarProjects()}
+    else alert(r.error||"Failed");
+  });
+}
+
+// ====== MARKDOWN ======
+function mdToHtml(text){
+  if(!text)return"";
+  var html=text,codeBlocks=[];
+  html=html.replace(/```(\w*)\n([\s\S]*?)```/g,function(m,lang,code){var i=codeBlocks.length;codeBlocks.push({lang:lang||"text",code:code});return'%%CB'+i+'%%'});
+  html=esc(html);
+  html=html.replace(/`([^`]+)`/g,'<code>$1</code>');
+  html=html.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  html=html.replace(/\n/g,'<br>');
+  html=html.replace(/%%CB(\d+)%%/g,function(m,i){var cb=codeBlocks[parseInt(i)];return'<div class="md-code-block"><div class="md-code-block-banner"><span class="lang-label">'+esc(cb.lang)+'</span><div class="code-actions"><button class="code-btn" onclick="copyCode(this)" data-code="'+cb.code.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M6.15 4.02C7.11 4.02 7.88 4.02 8.5 4.08c.62.06 1.16.18 1.64.46.58.33 1.06.81 1.4 1.4.28.48.4 1.02.45 1.64.06.62.06 1.39.06 2.35s0 1.73-.06 2.35c-.06.62-.18 1.16-.45 1.64-.34.58-.82 1.06-1.4 1.4-.48.28-1.02.4-1.64.45-.62.06-1.39.06-2.35.06s-1.73 0-2.35-.06c-.62-.06-1.16-.18-1.64-.45-.58-.34-1.06-.82-1.4-1.4-.28-.48-.4-1.02-.45-1.64-.06-.62-.06-1.39-.06-2.35s0-1.73.06-2.35c.06-.62.18-1.16.45-1.64.34-.58.82-1.06 1.4-1.4.48-.28 1.02-.4 1.64-.45.62-.06 1.39-.06 2.35-.06zM6.15 5.38c-1 0-1.68 0-2.22.05-.53.05-.85.14-1.1.28-.37.21-.68.52-.86.9-.14.24-.23.56-.28 1.09-.05.54-.05 1.23-.05 2.22s0 1.68.05 2.22c.05.53.14.85.28 1.1.21.37.52.68.9.86.24.14.56.23 1.09.28.54.05 1.23.05 2.22.05s1.68 0 2.22-.05c.53-.05.85-.14 1.1-.28.37-.21.68-.52.86-.9.14-.24.23-.56.28-1.09.05-.54.05-1.23.05-2.22s0-1.68-.05-2.22c-.05-.53-.14-.85-.28-1.1-.21-.37-.52-.68-.9-.86-.24-.14-.56-.23-1.09-.28-.54-.05-1.23-.05-2.22-.05zM9.8.37c.96 0 1.73 0 2.35.05.62.06 1.16.18 1.64.46.58.33 1.06.81 1.4 1.4.28.48.4 1.02.45 1.64.06.62.06 1.39.06 2.35v1.57c0 .46 0 .76-.03 1.02-.2 1.5-1.26 2.72-2.68 3.15v-1.45c.71-.36 1.22-1.05 1.33-1.88.02-.15.02-.33.02-.84V6.26c0-.98 0-1.68-.05-2.22-.05-.53-.14-.85-.28-1.1-.21-.37-.53-.68-.9-.86-.24-.14-.56-.23-1.09-.28-.54-.05-1.24-.05-2.22-.05H7.71c-.96 0-1.79.55-2.19 1.35H4.07c.47-1.57 1.92-2.71 3.64-2.71H9.8z" fill="currentColor"/></svg>Copy</button></div></div><pre><code>'+esc(cb.code)+'</code></pre></div>'});
+  return'<div class="ds-markdown">'+html+'</div>';
+}
+
+function copyCode(btn){var code=btn.getAttribute("data-code");var txt=document.createElement("textarea");txt.innerHTML=code;code=txt.value;navigator.clipboard.writeText(code).then(function(){btn.textContent="Copied!";setTimeout(function(){btn.textContent="Copy"},2000)})}
+
+// ====== CHAT ======
+function loadChatHistory(roomName,chat){
+  if(!roomName) roomName=currentRoom;
+  if(!chat) chat=currentChat;
+  api("chat history 100 "+roomName+" "+chat).then(function(r){
+    if(!r.ok||!r.data){$("#ai-chat-msgs").html('<div class="empty-state"><i class="bi bi-chat-square-text"></i><p>Start a conversation in '+esc(roomName)+'/'+esc(chat)+'</p></div>');return}
+    var dialog=r.data.dialog||[];
+    if(!dialog.length){$("#ai-chat-msgs").html('<div class="empty-state"><i class="bi bi-chat-square-text"></i><p>Start a conversation in '+esc(roomName)+'/'+esc(chat)+'</p></div>');return}
+    var h="";
+    for(var i=0;i<dialog.length;i++){var d=dialog[i],a=d.author||"unknown";
+      if(a==="user")h+='<div class="chat-msg-row user"><div class="chat-msg-bubble user">'+esc(d.text||"").replace(/\n/g,"<br>")+'</div></div>';
+      else if(a==="ai"){if(d.calls&&d.calls.length){if(d.text)h+='<div class="chat-msg-row ai"><div class="chat-msg-avatar ai">🤖</div><div class="chat-msg-bubble ai">'+mdToHtml(d.text)+'</div></div>';h+='<div class="chat-tool-call"><span>📞 Calls: '+d.calls.map(function(c){return c.tool}).join(", ")+'</span></div>'}else h+='<div class="chat-msg-row ai"><div class="chat-msg-avatar ai">🤖</div><div class="chat-msg-bubble ai">'+mdToHtml(d.text)+'</div></div>'}
+      else if(a==="system"){var cls=(d.result&&!d.result.ok)?"err":"ok";h+='<div class="chat-system-result '+cls+'"><span>'+(cls==="ok"?"✅":"❌")+' <strong>System:</strong> '+esc(d.text||"")+'</span></div>'}
+    }
+    $("#ai-chat-msgs").html(h);scrollDown();
+  });
+}
+
+function aiSend(){
+  var q=$("#ai-input").val().trim();if(!q)return;
+  $("#ai-chat-msgs").append('<div class="chat-msg-row user"><div class="chat-msg-bubble user">'+esc(q).replace(/\n/g,"<br>")+'</div></div>');
+  $("#ai-input").val("");document.getElementById("ai-input").style.height="auto";
+  var tid="think-"+Date.now();
+  $("#ai-chat-msgs").append('<div class="chat-msg-row ai" id="'+tid+'"><div class="chat-msg-avatar ai">🤖</div><div class="chat-msg-bubble ai"><em>thinking...</em></div></div>');
+  scrollDown();
+  $.post("api.php",{cmd:JSON.stringify({author:"user",text:q,result:{},calls:[],promts:{},room:currentRoom,chat:currentChat})},null,"json").then(function(r){
+    $("#"+tid).remove();var data=r.data||{},dialog=data.dialog||[];
+    for(var i=0;i<dialog.length;i++){var d=dialog[i],author=d.author||"unknown";addJsonEntry(author,d);
+      if(author==="system"){var ok=(d.result&&!d.result.ok)?"err":"ok";$("#ai-chat-msgs").append('<div class="chat-system-result '+ok+'"><span>'+(ok==="ok"?"✅":"❌")+' <strong>System:</strong> '+esc(d.text||"")+'</span></div>')}
+      else if(author==="ai"){if(d.text)$("#ai-chat-msgs").append('<div class="chat-msg-row ai"><div class="chat-msg-avatar ai">🤖</div><div class="chat-msg-bubble ai">'+mdToHtml(d.text)+'</div></div>');if(d.calls&&d.calls.length)$("#ai-chat-msgs").append('<div class="chat-tool-call"><span>📞 Calls: '+d.calls.map(function(c){return c.tool}).join(", ")+'</span></div>')}
+    }
+    scrollDown();
+    if(data.tool_calls&&data.tool_calls.length){executeToolCalls(data.tool_calls,data.room||currentRoom)}
+  });
+}
+
+function executeToolCalls(toolCalls,room){
+  setTimeout(function(){
+    var tid2="exec-"+Date.now();
+    $("#ai-chat-msgs").append('<div class="chat-system-result ok" id="'+tid2+'"><span>⚙️ executing tools...</span></div>');scrollDown();
+    $.post("api.php",{cmd:JSON.stringify({author:"ai",text:"",result:{},calls:toolCalls,promts:{},room:room,chat:currentChat})},null,"json").then(function(r2){
+      $("#"+tid2).remove();var data2=r2.data||{},dialog2=data2.dialog||[];var lastSystemResult=null;
+      for(var j=0;j<dialog2.length;j++){var d2=dialog2[j];addJsonEntry(d2.author,d2);
+        if(d2.author==="system"){var ok2=(d2.result&&!d2.result.ok)?"err":"ok";$("#ai-chat-msgs").append('<div class="chat-system-result '+ok2+'"><span>'+(ok2==="ok"?"✅":"❌")+' '+esc(d2.text||"")+'</span></div>');if(d2.result&&d2.result.ok)lastSystemResult=d2.result}
+        else if(d2.author==="ai"&&d2.text)$("#ai-chat-msgs").append('<div class="chat-msg-row ai"><div class="chat-msg-avatar ai">🤖</div><div class="chat-msg-bubble ai">'+mdToHtml(d2.text)+'</div></div>');
+      }
+      scrollDown();
+      if(lastSystemResult){setTimeout(function(){sendSystemResult(lastSystemResult,room)},300)}
+    });
+  },300);
+}
+
+function sendSystemResult(result,room){
+  var tid3="final-"+Date.now();
+  $("#ai-chat-msgs").append('<div class="chat-msg-row ai" id="'+tid3+'"><div class="chat-msg-avatar ai">🤖</div><div class="chat-msg-bubble ai"><em>thinking...</em></div></div>');scrollDown();
+  $.post("api.php",{cmd:JSON.stringify({author:"system",text:"",result:result,calls:[],promts:{},room:room,chat:currentChat})},null,"json").then(function(r3){
+    $("#"+tid3).remove();var data3=r3.data||{},answer3=data3.answer||"",dialog3=data3.dialog||[];
+    if(answer3){addJsonEntry("ai",{author:"ai",text:answer3,calls:[],result:{}});$("#ai-chat-msgs").append('<div class="chat-msg-row ai"><div class="chat-msg-avatar ai">🤖</div><div class="chat-msg-bubble ai">'+mdToHtml(answer3)+'</div></div>')}
+    for(var k=0;k<dialog3.length;k++){var d3=dialog3[k];if(d3.author==="ai"&&d3.text&&d3.text!==answer3){addJsonEntry(d3.author,d3);$("#ai-chat-msgs").append('<div class="chat-msg-row ai"><div class="chat-msg-avatar ai">🤖</div><div class="chat-msg-bubble ai">'+mdToHtml(d3.text)+'</div></div>')}}
+    scrollDown();
+  }).fail(function(){$("#"+tid3).remove();$("#ai-chat-msgs").append('<div class="chat-system-result err"><span>❌ Error getting AI response</span></div>')});
+}
+
+function addJsonEntry(role,data){
+  var id='j'+Date.now()+Math.random().toString(36).substr(2,3),s='';
+  if(data.text)s=esc(data.text).substring(0,40);
+  if(data.calls&&data.calls.length)s='Calls: '+data.calls.map(function(c){return c.tool}).join(",");
+  $("#json-log").append('<div class="json-entry" id="'+id+'"><div class="json-entry-header" onclick="$(\'#'+id+'\').toggleClass(\'open\')"><span class="role '+role+'">'+role.toUpperCase()+'</span><span style="font-size:10px;color:#6c7086">'+s+'</span></div><div class="json-entry-body"><pre>'+esc(JSON.stringify(data,null,2))+'</pre></div></div>');
+  $("#json-log").scrollTop($("#json-log")[0].scrollHeight);
+}
+
+function loadMain(page){
+  $(".sidebar-item").removeClass("active");$(".sidebar-item[data-page="+page+"]").addClass("active");
+  if(page==="ai-chat"){$("#chat-area").show();$("#page-area").hide();return}
+  $("#chat-area").hide();$("#page-area").show();var c=$("#page-area");
+  
+  if(page==="projects"){
+    var h='<div style="padding:20px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><h5 style="margin:0">Projects</h5><button class="btn btn-primary btn-sm" onclick="createNewProject()"><i class="bi bi-plus-circle"></i> New Project</button></div>';
+    if(!projectsData.length){h+='<div class="empty-state"><i class="bi bi-folder2-open"></i><p>No projects yet</p></div>'}
+    else {
+      for(var i=0;i<projectsData.length;i++){var p=projectsData[i];
+        h+='<div class="project-accordion"><div class="project-accordion-header" onclick="$(this).parent().toggleClass(\'open\')"><div><h6>'+esc(p.name)+' <span style="font-size:10px;color:#94a3b8;font-family:monospace">room:'+esc(p.name)+'</span></h6><span style="font-size:12px;color:#64748b">'+esc(p.description||'')+'</span></div><div class="meta"><span>v'+esc(p.version)+'</span><span>💬 '+Object.keys(p.chats||{}).length+' chats</span>'+(p.has_git?'<span>🔗 Git</span>':'')+'<i class="bi bi-chevron-down chevron"></i></div></div>';
+        h+='<div class="project-accordion-body">';
+        h+='<div style="margin-top:12px"><h6 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px">Chats</h6>';
+        var chats=p.chats||{main:"Основной чат"};
+        for(var cn in chats){
+          h+='<div class="chat-list-item" onclick="switchRoom(\''+esc(p.name)+'\',\''+esc(cn)+'\')"><span class="chat-name">💬 '+esc(chats[cn]||cn)+'</span><span class="chat-meta">'+esc(p.name)+'/'+esc(cn)+'</span></div>';
+        }
+        h+='<button class="btn btn-sm btn-outline-secondary mt-2" onclick="addChatToProject(\''+esc(p.name)+'\')"><i class="bi bi-plus"></i> Add Chat</button></div>';
+        h+='<div style="margin-top:16px"><h6 style="font-size:12px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px">Git</h6>';
+        if(p.has_git){
+          h+='<div class="git-status" id="git-status-'+esc(p.name)+'">Loading...</div>';
+          h+='<div style="margin-top:8px;display:flex;gap:8px"><button class="btn btn-sm btn-primary" onclick="gitCommit(\''+esc(p.name)+'\')">Commit & Push</button><button class="btn btn-sm btn-outline-secondary" onclick="loadGitStatus(\''+esc(p.name)+'\')">Refresh</button></div>';
+        }else{
+          h+='<p style="font-size:13px;color:#94a3b8">Git not initialized</p><div style="display:flex;gap:8px"><button class="btn btn-sm btn-primary" onclick="initGit(\''+esc(p.name)+'\')">Init Git</button><button class="btn btn-sm btn-outline-secondary" onclick="createGitRepo(\''+esc(p.name)+'\')">Create GitHub Repo</button></div>';
+        }
+        h+='</div>';
+        if(p.name!=="default"&&p.name!=="devai-self"){
+          h+='<div style="margin-top:16px"><button class="btn btn-sm btn-outline-danger" onclick="deleteProjectConfirm(\''+esc(p.name)+'\')">Delete Project</button></div>';
+        }
+        h+='</div></div>';
+      }
+    }
+    c.html(h+'</div>');
+    setTimeout(function(){for(var i=0;i<projectsData.length;i++){if(projectsData[i].has_git)loadGitStatus(projectsData[i].name)}},100);
+  }
+  else if(page==="context")api("context").then(function(r){c.html('<div style="padding:20px"><h5>Context</h5><pre style="background:#f8fafc;padding:16px;border-radius:8px">'+JSON.stringify(r.data||{},null,2)+'</pre></div>')});
+  else if(page==="rules")$.get("/devai/system/rules.txt").then(function(r){c.html('<div style="padding:20px"><h5>System Rules</h5><pre style="background:#f8fafc;padding:16px;border-radius:8px;white-space:pre-wrap;font-size:13px">'+esc(r||"")+'</pre></div>')});
+  else if(page==="tools")api("tools").then(function(r){var h='<div style="padding:20px"><h5>Tools</h5>';if(r.data)for(var n in r.data)h+='<div style="padding:6px 0;border-bottom:1px solid #f0f0f0"><strong>'+n+'</strong><br><small style="color:#64748b">'+r.data[n]+'</small></div>';c.html(h+'</div>')});
+  else if(page==="console")c.html('<div style="padding:20px"><h5>Console</h5><textarea class="form-control mb-2" id="consoleCmd" rows="2" placeholder="Command..."></textarea><button class="btn btn-primary btn-sm" onclick="runCmd()">Run</button><pre class="mt-2" id="consoleOut" style="display:none;background:#f8fafc;padding:12px;border-radius:8px"></pre></div>');
+  else c.html('<div style="padding:20px"><h5>'+page.replace(/-/g," ").replace(/\b\w/g,function(l){return l.toUpperCase()})+'</h5><p style="color:#94a3b8">Coming soon</p></div>');
+}
+function runCmd(){var cmd=$("#consoleCmd").val().trim();if(!cmd)return;api(cmd).then(function(r){$("#consoleOut").show().text(JSON.stringify(r,null,2))})}
+
+// ====== GIT ======
+function loadGitStatus(name){api("git status "+name).then(function(r){var el=$("#git-status-"+name);if(!el.length)return;if(!r.ok||!r.data){el.html('Unavailable');return}var d=r.data;if(!d.initialized){el.html('Not initialized');return}var h='<div class="status-row"><span class="label">Branch:</span><span class="value">'+esc(d.branch||'?')+'</span></div>';h+='<div class="status-row"><span class="label">Status:</span><span class="value" style="color:'+(d.has_changes?'#f59e0b':'#22c55e')+'">'+(d.has_changes?'Uncommitted':'Clean')+'</span></div>';if(d.remote)h+='<div class="status-row"><span class="label">Remote:</span><span class="value">'+esc(d.remote.substring(0,40))+'</span></div>';if(d.recent_commits)h+='<div class="status-row"><span class="label">Recent:</span><span class="value" style="font-size:10px">'+esc(d.recent_commits).replace(/\n/g,"<br>")+'</span></div>';el.html(h)})}
+function initGit(name){api("git init "+name).then(function(r){if(r.ok){alert("Git initialized!");loadProjects()}else alert(r.error||"Failed")})}
+function createGitRepo(name){var d=prompt("Description:")||name;api("git create-repo "+name+" "+d).then(function(r){if(r.ok){alert("Repo created!\n"+r.repo.url);api("git init "+name).then(function(){loadProjects()})}else alert(r.error||"Failed")})}
+function gitCommit(name){var m=prompt("Commit message:","Update from DevAI");if(!m)return;api("git commit "+name+" "+m).then(function(r){if(r.ok){alert("Done!");loadGitStatus(name)}else alert(r.error||"Failed")})}
+
+// Init
+loadProjects();
+</script>
+</body>
+</html>

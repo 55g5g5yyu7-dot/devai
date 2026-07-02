@@ -1,0 +1,193 @@
+{
+    "description": "DevAI Platform - complete file structure",
+    "updated": "2026-07-01 10:13:31",
+    "total_files": 37,
+    "total_size": 2596821,
+    "files": {
+        ".gitignore": {
+            "size": 184,
+            "lines": 12,
+            "type": "gitignore"
+        },
+        "api.php": {
+            "size": 1244,
+            "lines": 47,
+            "type": "php"
+        },
+        "config.example.php": {
+            "size": 503,
+            "lines": 21,
+            "type": "php"
+        },
+        "config.php": {
+            "size": 512,
+            "lines": 21,
+            "type": "php"
+        },
+        "core/AiClient.php": {
+            "size": 1619,
+            "lines": 53,
+            "type": "php"
+        },
+        "core/App.php": {
+            "size": 8586,
+            "lines": 253,
+            "type": "php"
+        },
+        "core/ChatManager.php": {
+            "size": 2939,
+            "lines": 86,
+            "type": "php"
+        },
+        "core/FunctionsLoader.php": {
+            "size": 3255,
+            "lines": 104,
+            "type": "php"
+        },
+        "core/Project.php": {
+            "size": 3309,
+            "lines": 59,
+            "type": "php"
+        },
+        "core/Sandbox.php": {
+            "size": 1430,
+            "lines": 27,
+            "type": "php"
+        },
+        "core/StructureScanner.php": {
+            "size": 2701,
+            "lines": 82,
+            "type": "php"
+        },
+        "core/ToolRegistry.php": {
+            "size": 2103,
+            "lines": 72,
+            "type": "php"
+        },
+        "core/Tools/CheckSyntax.php": {
+            "size": 846,
+            "lines": 20,
+            "type": "php"
+        },
+        "core/Tools/CreateFile.php": {
+            "size": 692,
+            "lines": 17,
+            "type": "php"
+        },
+        "core/Tools/GetContext.php": {
+            "size": 343,
+            "lines": 10,
+            "type": "php"
+        },
+        "core/Tools/ListFiles.php": {
+            "size": 786,
+            "lines": 16,
+            "type": "php"
+        },
+        "core/Tools/ReadFile.php": {
+            "size": 960,
+            "lines": 24,
+            "type": "php"
+        },
+        "core/Tools/SandboxTool.php": {
+            "size": 1094,
+            "lines": 22,
+            "type": "php"
+        },
+        "core/Tools/ToolInterface.php": {
+            "size": 421,
+            "lines": 22,
+            "type": "php"
+        },
+        "core/Tools/WriteFile.php": {
+            "size": 830,
+            "lines": 20,
+            "type": "php"
+        },
+        "core/ToolsListGenerator.php": {
+            "size": 1912,
+            "lines": 64,
+            "type": "php"
+        },
+        "core/Upgrader.php": {
+            "size": 3844,
+            "lines": 104,
+            "type": "php"
+        },
+        "favicon.svg": {
+            "size": 1028,
+            "lines": 21,
+            "type": "svg"
+        },
+        "index.html": {
+            "size": 25444,
+            "lines": 472,
+            "type": "html"
+        },
+        "index.php": {
+            "size": 38,
+            "lines": 1,
+            "type": "php"
+        },
+        "projects/default/chat.jsonl": {
+            "size": 2478195,
+            "lines": 498,
+            "type": "jsonl"
+        },
+        "projects/default/context.json": {
+            "size": 102,
+            "lines": 5,
+            "type": "json"
+        },
+        "projects/default/prompts.json": {
+            "size": 1421,
+            "lines": 4,
+            "type": "json"
+        },
+        "projects/devai-self/chat.jsonl": {
+            "size": 23669,
+            "lines": 37,
+            "type": "jsonl"
+        },
+        "projects/devai-self/context.json": {
+            "size": 2700,
+            "lines": 46,
+            "type": "json"
+        },
+        "projects/devai-self/prompts.json": {
+            "size": 8644,
+            "lines": 7,
+            "type": "json"
+        },
+        "projects/devai-self/structure.json": {
+            "size": 1674,
+            "lines": 13,
+            "type": "json"
+        },
+        "projects/devai-self/tools.json": {
+            "size": 985,
+            "lines": 10,
+            "type": "json"
+        },
+        "system/agents.json": {
+            "size": 842,
+            "lines": 11,
+            "type": "json"
+        },
+        "system/functions_index.json": {
+            "size": 1556,
+            "lines": 39,
+            "type": "json"
+        },
+        "system/rules.txt": {
+            "size": 5654,
+            "lines": 99,
+            "type": "txt"
+        },
+        "system/structure.json": {
+            "size": 4756,
+            "lines": 193,
+            "type": "json"
+        }
+    }
+}
